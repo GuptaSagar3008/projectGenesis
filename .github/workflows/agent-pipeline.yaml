@@ -1,0 +1,39 @@
+name: Agent Pipeline CI
+
+on:
+  push:
+    paths:
+      - 'scripts/**'
+      - 'docs/**'
+      - '.github/skills/**'
+      - 'plan-projectGenesis.prompt.md'
+  workflow_dispatch: {}
+
+jobs:
+  run-agent-pipeline:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -q pyyaml
+
+      - name: Initialize pipeline state
+        run: python scripts/agent-pipeline.py init
+
+      - name: Run agent pipeline (non-interactive default)
+        run: |
+          printf 'y\n' | python scripts/agent-pipeline.py run
+
+      - name: Check graph artifacts
+        run: |
+          ls -la docs
+          ls -la workers || true
+          ls -la .github/skills
